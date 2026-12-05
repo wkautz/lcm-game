@@ -117,6 +117,14 @@ input.solved{border-color:var(--good);background:var(--goodbg)}
 .score .t{border-top:1.5px solid var(--ink);padding-top:6px;font-weight:700;font-size:18px}
 .r{text-align:right;font-variant-numeric:tabular-nums}
 pre.share{background:var(--b);border-radius:8px;padding:12px;font:15px/1.5 "Libre Franklin",sans-serif;white-space:pre-wrap;margin:0 0 10px}
+.next{font-weight:500;font-size:16px;margin:4px 0}
+.mine{margin-top:22px;padding-top:16px;border-top:1px solid var(--line)}
+.mgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;text-align:center;margin-bottom:12px}
+.mgrid b{display:block;font-family:"DM Serif Display",Georgia,serif;font-weight:400;font-size:30px;line-height:1.1}
+.mgrid span{font-size:12px;color:var(--mute);line-height:1.2;display:block}
+.mline{font-size:14px;color:var(--mute);margin:0 0 12px;text-align:center}
+.dist .st{grid-template-columns:4.5em minmax(0,1fr) 2em}
+.note{font-size:12px;color:var(--mute);margin:10px 0 0}
 .proto{margin-top:36px;padding-top:12px;border-top:1px dashed var(--line);text-align:center;font-size:13px;color:var(--mute)}
 </style>
 </head>
@@ -137,13 +145,15 @@ pre.share{background:var(--b);border-radius:8px;padding:12px;font:15px/1.5 "Libr
     <button class="btn" id="howBtn">How to play</button>
     <button class="btn solid" id="playBtn">Play</button>
   </div>
+  <p class="next" id="nextLine" hidden></p>
   <p class="meta" id="dateLine"></p>
   <p class="meta" id="puzzleNo"></p>
   <p class="meta" id="archive" style="margin-top:8px"></p>
+  <button class="link" id="statsLink">Your stats</button>
 </section>
 
 <section class="screen" id="game" hidden>
-  <div class="top"><span class="serif">Lowest Common Denominator</span><button class="link" id="howBtn2">How to play</button></div>
+  <div class="top"><span class="serif">Lowest Common Denominator</span><span><button class="link" id="statsLink2">Stats</button> · <button class="link" id="howBtn2">How to play</button></span></div>
   <p class="lab">Group A · these all share one thing</p>
   <div class="grid" id="gridA"></div>
   <div class="bar" aria-hidden="true"></div>
@@ -179,10 +189,19 @@ pre.share{background:var(--b);border-radius:8px;padding:12px;font:15px/1.5 "Libr
   <pre class="share" id="share"></pre>
   <div class="row"><button class="btn solid" id="copyBtn">Copy result</button></div>
   <p class="meta" id="copied" style="text-align:center;min-height:22px"></p>
-  <p class="meta" style="text-align:center">Next puzzle tomorrow.</p>
+  <p class="next" id="nextLine2" style="text-align:center"></p>
+  <div class="mine"><p class="lab">Your stats</p><div id="myStats"></div></div>
 </section>
 
-<div class="proto">Prototype · <button class="link" id="restart" style="min-height:0">Start over from the landing page</button></div>
+<div class="proto"><button class="link" id="restart" style="min-height:0">Back to the start</button><span id="devTools" hidden> · Preview mode · <button class="link" id="clearData" style="min-height:0">Clear my saved data</button></span></div>
+</div>
+
+<div class="scrim" id="statsModal" hidden role="dialog" aria-modal="true" aria-labelledby="statsT">
+  <div class="card">
+    <h2 id="statsT">Your stats</h2>
+    <div id="statsModalBody"></div>
+    <button class="btn solid" id="statsClose" style="width:100%;margin-top:16px">Close</button>
+  </div>
 </div>
 
 <div class="scrim" id="how" hidden role="dialog" aria-modal="true" aria-labelledby="howT">
@@ -227,12 +246,65 @@ const fmt=(iso,opts)=>{const [y,m,d]=iso.split('-').map(Number);return new Date(
 let P=current,S,busy=false;
 const fresh=()=>({picks:new Set(),mistakes:0,hints:0,traitOk:false,ruled:new Set(),log:[]});
 
+// Saved in this browser only (localStorage), no server involved.
+// records: finished puzzles, keyed by puzzle id. progress: unfinished games.
+const KEY='lcd:v1';
+let DB=null;
+try{DB=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!DB||DB.v!==1)DB={v:1,records:{},progress:{}};
+const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}};
+const toState=r=>({picks:new Set(r.picks||[]),mistakes:r.mistakes||0,hints:r.hints||0,traitOk:!!r.traitOk,ruled:new Set(r.ruled||[]),log:r.log||[]});
+function saveProgress(){
+  if(!S||DB.records[P.id])return;
+  DB.progress[P.id]={picks:[...S.picks],mistakes:S.mistakes,hints:S.hints,traitOk:S.traitOk,ruled:[...S.ruled],log:S.log,guess:$('trait').value};
+  persist();
+}
+
+const nextP=(window.PUZZLES||[]).slice().sort((a,b)=>a.date<b.date?-1:1).find(p=>p.date>today);
+function nextText(){
+  if(!nextP)return 'Next puzzle coming soon.';
+  const [y,m,d]=nextP.date.split('-').map(Number),ms=new Date(y,m-1,d)-Date.now();
+  if(ms<=0){location.reload();return ''}
+  const h=Math.floor(ms/3.6e6),mi=Math.floor(ms%3.6e6/6e4);
+  return h<48?`Next puzzle in ${h}h ${pad(mi)}m`:`Next puzzle on ${fmt(nextP.date,{weekday:'long',day:'numeric',month:'long'})}`;
+}
+function tick(){const t=nextText();$('nextLine').textContent=t;$('nextLine2').textContent=t}
+setInterval(tick,30000);
+
+function myStats(){
+  const R=DB.records,recs=Object.values(R),played=recs.length,wins=recs.filter(r=>r.won);
+  const daily=all.filter(p=>p.date<=today);
+  const counts=p=>{const r=R[p.id];return r&&r.won&&r.playedOn===p.date};
+  let i=daily.length-1;if(i>=0&&!R[daily[i].id])i--;
+  let cur=0;while(i>=0&&counts(daily[i])){cur++;i--}
+  let max=0,run=0;for(const p of daily){run=counts(p)?run+1:0;max=Math.max(max,run)}
+  return {played,wins:wins.length,winPct:played?Math.round(wins.length/played*100):0,cur,max,
+    sweeps:recs.filter(r=>r.sweep).length,avg:played?Math.round(recs.reduce((a,r)=>a+(r.score||0),0)/played):0,
+    dist:[0,1,2,3].map(k=>wins.filter(r=>r.mistakes===k).length).concat(played-wins.length)};
+}
+function statsHTML(hl){
+  const m=myStats();
+  if(!m.played)return '<p class="mline">Finish a puzzle to start your stats.</p>';
+  const top=Math.max(...m.dist,1),labels=['0','1','2','3','Lost'];
+  return `<div class="mgrid"><div><b>${m.played}</b><span>Played</span></div><div><b>${m.winPct}</b><span>Win %</span></div><div><b>${m.cur}</b><span>Current streak</span></div><div><b>${m.max}</b><span>Max streak</span></div></div>
+  <p class="mline">${m.sweeps} clean sweep${m.sweeps===1?'':'s'} · average score ${m.avg}</p>
+  <p class="lab">Mistakes used</p><div class="dist">${m.dist.map((n,k)=>`<div class="st${hl===k?' you':''}"><span>${labels[k]}</span><div class="track"><div class="fill" style="width:${n?Math.max(6,n/top*100):0}%"></div></div><span class="r">${n}</span></div>`).join('')}</div>
+  <p class="note">Saved in this browser only. Streaks count puzzles solved on the day they came out.</p>`;
+}
+const openStats=()=>{$('statsModalBody').innerHTML=statsHTML();$('statsModal').hidden=false;$('statsClose').focus()};
+$('statsLink').onclick=openStats;$('statsLink2').onclick=openStats;
+$('statsClose').onclick=()=>{$('statsModal').hidden=true};
+$('statsModal').addEventListener('click',e=>{if(e.target.id==='statsModal')$('statsModal').hidden=true});
+
 function renderLanding(){
   $('dateLine').textContent=fmt(current.date,{weekday:'long',day:'numeric',month:'long',year:'numeric'});
   $('puzzleNo').textContent=`Puzzle no. ${current.id}${preview?' · preview mode':''}`;
   const older=avail.filter(p=>p!==current).reverse();
   $('archive').hidden=!older.length;
-  $('archive').innerHTML='From the archive: '+older.map(p=>`<button class="link" data-id="${p.id}">no. ${p.id}</button>`).join(' · ');
+  $('archive').innerHTML='From the archive: '+older.map(p=>`<button class="link" data-id="${p.id}">no. ${p.id}${DB.records[p.id]?' ✓':''}</button>`).join(' · ');
+  const done=DB.records[current.id];
+  $('playBtn').textContent=done?'See today\'s result':DB.progress[current.id]?'Continue':'Play';
+  $('nextLine').hidden=!done;tick();
 }
 
 function show(id){for(const s of ['landing','game','result'])$(s).hidden=s!==id;window.scrollTo(0,0)}
@@ -254,15 +326,15 @@ function renderBoard(){
 $('gridB').addEventListener('click',e=>{
   const b=e.target.closest('button.tile');if(!b||busy)return;
   const i=+b.dataset.i;S.picks.has(i)?S.picks.delete(i):S.picks.add(i);
-  $('err').textContent='';renderBoard();
+  $('err').textContent='';renderBoard();saveProgress();
 });
-$('trait').addEventListener('input',()=>{$('err').textContent=''});
+$('trait').addEventListener('input',()=>{$('err').textContent='';saveProgress()});
 $('trait').addEventListener('keydown',e=>{if(e.key==='Enter')submit()});
-$('clearBtn').onclick=()=>{S.picks.clear();renderBoard()};
+$('clearBtn').onclick=()=>{S.picks.clear();renderBoard();saveProgress()};
 $('hintBtn').onclick=()=>{
   if(S.hints>=P.hints.length)return;S.hints++;
   if(S.hints===2&&P.hint2RulesOut){const i=P.groupB.findIndex(x=>x.name===P.hint2RulesOut);if(i>=0){S.ruled.add(i);S.picks.delete(i)}}
-  renderBoard();
+  renderBoard();saveProgress();
 };
 
 async function judgeGuess(txt){
@@ -295,13 +367,13 @@ async function submit(){
   S.log.push({wrongPick,v});
   if(!wrongPick&&S.traitOk)return finish(true);
   if(S.mistakes>=MAX)return finish(false);
-  renderBoard();
+  renderBoard();saveProgress();
   $('feed').innerHTML=`<div class="feed ${miss?'bad':'ok'}">${lines.map(l=>`<p>${l}</p>`).join('')}${miss?`<p style="color:var(--mute);font-size:14px">${MAX-S.mistakes} mistake${MAX-S.mistakes===1?'':'s'} left.</p>`:''}</div>`;
   if(miss)$('feed').firstChild.classList.add('shake');
 }
 $('submitBtn').onclick=submit;
 
-function finish(won){
+function finish(won,isNew=true){
   const B=P.groupB,outs=B.map((x,i)=>i).filter(i=>B[i].odd);
   const found=outs.filter(i=>S.picks.has(i)).length;
   const sweep=won&&found===outs.length;
@@ -333,6 +405,12 @@ function finish(won){
   const tries=S.log.map(l=>l.v==='ok'&&!l.wrongPick?'🟩':l.v==='near'?'🟧':'🟥').join('');
   $('share').textContent=`Lowest Common Denominator #${P.id}\n${won?(sweep?'Clean sweep':'Solved'):'Not solved'} · ${total} pts\nTries ${tries}\nHints ${S.hints}/${P.hints.length}`;
   $('copied').textContent='';
+  if(isNew){
+    DB.records[P.id]={won,sweep,score:total,mistakes:S.mistakes,hints:S.hints,picks:[...S.picks],ruled:[...S.ruled],log:S.log,traitOk:S.traitOk,playedOn:today,at:Date.now()};
+    delete DB.progress[P.id];persist();
+  }
+  $('myStats').innerHTML=statsHTML(won?S.mistakes:4);
+  tick();
   show('result');
 }
 for(const id of ['rbA','rbB'])$(id).addEventListener('click',e=>{const c=e.target.closest('.fl');if(!c)return;c.classList.toggle('on');c.setAttribute('aria-pressed',c.classList.contains('on'))});
@@ -341,18 +419,28 @@ $('copyBtn').onclick=async()=>{
   catch(e){$('copied').textContent='Copy isn\'t available here. Select the text above instead.'}
 };
 
-let seenHow=false,pending=null;
+let seenHow=Object.keys(DB.records).length+Object.keys(DB.progress).length>0,pending=null;
 const openHow=then=>{pending=then||null;$('how').hidden=false;$('howClose').focus()};
 const closeHow=()=>{$('how').hidden=true;const p=pending;pending=null;if(p)p()};
 $('howBtn').onclick=()=>{seenHow=true;openHow()};$('howBtn2').onclick=()=>openHow();
 $('howClose').onclick=closeHow;
 $('how').addEventListener('click',e=>{if(e.target.id==='how')closeHow()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('how').hidden)closeHow()});
-function start(){S=fresh();$('trait').value='';$('feed').innerHTML='';$('err').textContent='';renderBoard();show('game')}
-const go=()=>{if(!seenHow){seenHow=true;openHow(start)}else start()};
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('how').hidden)closeHow();$('statsModal').hidden=true});
+function start(){
+  const rec=DB.records[P.id];
+  if(rec){S=toState(rec);return finish(rec.won,false)}
+  const prog=DB.progress[P.id];
+  S=prog?toState(prog):fresh();
+  $('trait').value=prog&&!prog.traitOk?prog.guess||'':'';
+  $('feed').innerHTML=prog&&prog.mistakes?`<div class="feed bad"><p>Welcome back. ${MAX-prog.mistakes} mistake${MAX-prog.mistakes===1?'':'s'} left.</p></div>`:'';
+  $('err').textContent='';renderBoard();show('game');
+}
+const go=()=>{if(!seenHow&&!DB.records[P.id]){seenHow=true;openHow(start)}else start()};
 $('playBtn').onclick=()=>{P=current;go()};
 $('archive').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(!b)return;P=all.find(p=>String(p.id)===b.dataset.id);go()});
-$('restart').onclick=()=>{seenHow=false;pending=null;$('how').hidden=true;show('landing')};
+$('restart').onclick=()=>{pending=null;$('how').hidden=true;renderLanding();show('landing')};
+$('devTools').hidden=!preview;
+$('clearData').onclick=()=>{DB={v:1,records:{},progress:{}};persist();location.reload()};
 S=fresh();renderLanding();show('landing');
 }
 </script>

@@ -50,6 +50,17 @@ Matching ignores capitals and punctuation, and matches the **start** of words. S
 
 Always fill in `examples` with real guesses you expect. The checker tests each one and tells you if the rules judge it differently, which is the fastest way to tune them.
 
+## Player progress and stats
+
+Everything is saved in the player's own browser (`localStorage`, under the key `lcd:v1`), with no server.
+
+- **One go per puzzle.** Once a puzzle is finished, won or lost, Play becomes "See today's result" and opens the saved result. It also shows a countdown to the next scheduled puzzle. Archive puzzles also lock once played, and get a ✓.
+- **Refreshing doesn't reset a game.** Picks, mistakes, hints and the typed guess are saved as you play, so reloading the page doesn't give you your mistakes back.
+- **Stats:** played, win %, current and max streak, clean sweeps, average score, and how many mistakes each win took. Streaks only count puzzles solved on the day they came out, so playing the archive can't fill in gaps.
+- **Testing:** in `#preview` mode, the footer has **Clear my saved data**.
+
+Limits to know: saved data belongs to one browser on one device. It disappears if the player clears site data or uses private browsing, and Safari deletes it after about 7 days without a visit. Anyone who wants to cheat can clear it and play again. A backend with accounts is the only fix for that.
+
 ## Making the judge more accurate
 
 The keyword rules are fast, free, and work with no server. Their weakness is phrasings nobody thought of, like "you don't spit them out", and negation in unusual wording. Ways to improve it, from cheapest to most powerful:
