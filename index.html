@@ -265,9 +265,11 @@ if(!all.length||!window.LCDJudge){
   document.querySelector('.wrap').innerHTML='<section style="min-height:70vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px"><h1 style="font-size:32px;margin:0">Lowest Common Denominator</h1><p style="margin:0">Today’s puzzle couldn’t load. Refresh the page to try again.</p></section>';
   return;
 }
-const live=preview?all:all.filter(p=>p.date<=today);
-const avail=live.length?live:all.slice(0,1);
-const current=avail[avail.length-1];
+// Released puzzles are those dated today or earlier; later ones stay hidden.
+// With #preview in the address, queued puzzles are listed too (with their dates).
+const released=all.filter(p=>p.date<=today);
+const current=(released.length?released:all.slice(0,1)).at(-1);
+const listed=preview?all:released.length?released:[current];
 const fmt=(iso,opts)=>{const [y,m,d]=iso.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('en-GB',opts)};
 
 let P=current,S,busy=false;
@@ -275,7 +277,7 @@ const fresh=()=>({picks:new Set(),mistakes:0,hints:0,traitOk:false,ruled:new Set
 
 // Saved in this browser only (localStorage), no server involved.
 // records: finished puzzles, keyed by puzzle id. progress: unfinished games.
-const KEY='lcd:v2';
+const KEY='lcd:v3';
 let DB=null;
 try{DB=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!DB||DB.v!==1)DB={v:1,records:{},progress:{}};
@@ -326,9 +328,9 @@ $('statsModal').addEventListener('click',e=>{if(e.target.id==='statsModal')$('st
 function renderLanding(){
   $('dateLine').textContent=fmt(current.date,{weekday:'long',day:'numeric',month:'long',year:'numeric'});
   $('puzzleNo').textContent=`Puzzle no. ${current.id}${preview?' · preview mode':''}`;
-  const older=avail.filter(p=>p!==current).reverse();
+  const older=listed.filter(p=>p!==current).reverse();
   $('archive').hidden=!older.length;
-  $('archive').innerHTML='From the archive: '+older.map(p=>`<button class="link" data-id="${p.id}">no. ${p.id}${DB.records[p.id]?' ✓':''}</button>`).join(' · ');
+  $('archive').innerHTML=(preview?'Archive and queue: ':'From the archive: ')+older.map(p=>`<button class="link" data-id="${p.id}">no. ${p.id}${p.date>today?` (queued for ${fmt(p.date,{day:'numeric',month:'short'})})`:''}${DB.records[p.id]?' ✓':''}</button>`).join(' · ');
   const done=DB.records[current.id];
   $('playBtn').textContent=done?'See today\'s result':DB.progress[current.id]?'Continue':'Play';
   $('nextLine').hidden=!done;tick();

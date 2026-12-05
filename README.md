@@ -12,18 +12,22 @@ A daily puzzle: everything in group A shares one trait, and at least one item in
 | `tools/check-puzzles.mjs` | Checks `puzzles.js` for mistakes | — |
 | `CNAME` | Created by GitHub for play.hunchlab.ai | never delete it |
 
-## Adding a puzzle
+## Adding and queueing puzzles
 
-1. Open `puzzles.js` and copy the **TEMPLATE** at the bottom.
-2. Paste it above the closing `];` and fill it in. The comments in the template explain each field.
-3. Run the checker from the repository folder (needs [Node.js](https://nodejs.org) 18 or newer):
+Puzzles live in `puzzles.js`, in release order. Each goes live at midnight, in the player's local time, on its `date`. Puzzles with a future date stay hidden, so you can queue up as many as you like.
+
+1. Run the checker from the repository folder (needs [Node.js](https://nodejs.org) 18 or newer):
    ```
    node tools/check-puzzles.mjs
    ```
-   Fix anything marked ✗. Warnings (!) are worth reading but won't break the game.
+   As well as checking every puzzle, it prints the release schedule (released, today, queued) and the **next free date and puzzle number**.
+2. Open `puzzles.js`, copy the **TEMPLATE** at the bottom, paste it above the closing `];`, and fill it in using that date and number. The comments in the template explain each field.
+3. Run the checker again. Fix anything marked ✗. It also warns (!) when there's a day with no new puzzle, or fewer than 3 days queued.
 4. Commit and push. GitHub Pages updates in a minute or two.
 
-A puzzle goes live on its `date`, using each player's local date. To try out a puzzle before it's live, open the site with `#preview` on the end of the address (for example `play.hunchlab.ai/#preview`). Every puzzle then shows up, including future ones.
+To try queued puzzles before they go live, add `#preview` to the address (for example `play.hunchlab.ai/#preview`). Today's puzzle stays the same, and queued puzzles appear in the archive list with their release dates.
+
+One caveat: queued puzzles, answers included, are in `puzzles.js`, which anyone can open. Players won't come across them, but a determined snooper can. Hiding them properly needs a server.
 
 ### Writing good puzzles
 
@@ -52,12 +56,12 @@ Always fill in `examples` with real guesses you expect. The checker tests each o
 
 ## Player progress and stats
 
-Everything is saved in the player's own browser (`localStorage`, under the key `lcd:v2`), with no server.
+Everything is saved in the player's own browser (`localStorage`, under the key `lcd:v3`), with no server.
 
 - **One go per puzzle.** Once a puzzle is finished, won or lost, Play becomes "See today's result" and opens the saved result. It also shows a countdown to the next scheduled puzzle. Archive puzzles also lock once played, and get a ✓.
 - **Refreshing doesn't reset a game.** Picks, mistakes, hints and the typed guess are saved as you play, so reloading the page doesn't give you your mistakes back.
 - **Stats:** played, win %, current and max streak, clean sweeps, average score, and how many mistakes each win took. Streaks only count puzzles solved on the day they came out, so playing the archive can't fill in gaps.
-- **Tutorial:** first-time players are walked through the fruits puzzle before their first real one. It's built into `index.html` (search for `TUTORIAL`), so it keeps working even if puzzle no. 1 is changed. Anyone can replay it from **How to play**. Nothing in it counts towards stats.
+- **Tutorial:** first-time players are walked through the fruits puzzle before their first real one. It's built into `index.html` (search for `TUTORIAL`) and isn't in `puzzles.js`, so it never appears in the archive. Anyone can replay it from **How to play**. Nothing in it counts towards stats.
 - **Testing:** in `#preview` mode, the footer has **Clear my saved data**, which also brings back the tutorial.
 
 Limits to know: saved data belongs to one browser on one device. It disappears if the player clears site data or uses private browsing, and Safari deletes it after about 7 days without a visit. Anyone who wants to cheat can clear it and play again. A backend with accounts is the only fix for that.

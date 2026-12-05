@@ -78,5 +78,34 @@ for (const [n, p] of puzzles.entries()) {
     if (!odd.some(x => x.name === nm)) warn(tag, `sampleStats.found has "${nm}", which isn't an odd one out`);
 }
 
+// ---------- Release schedule ----------
+const pad = n => String(n).padStart(2, '0');
+const toIso = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const addDays = (iso, n) => { const [y, m, d] = iso.split('-').map(Number); return toIso(new Date(y, m - 1, d + n)); };
+const today = toIso(new Date());
+const dated = puzzles.filter(p => /^\d{4}-\d{2}-\d{2}$/.test(p.date || '')).slice().sort((a, b) => a.date < b.date ? -1 : 1);
+console.log('\nRelease schedule');
+for (const p of dated) {
+  const when = p.date < today ? 'released' : p.date === today ? 'TODAY' : 'queued';
+  console.log(`  ${p.date}  no. ${String(p.id).padEnd(3)} ${when.padEnd(9)} ${p.answer?.label ?? ''}`);
+}
+for (let i = 1; i < dated.length; i++) {
+  const a = dated[i - 1], b = dated[i];
+  if (b.id <= a.id) warn(`Puzzle ${b.id}`, `comes out after puzzle ${a.id} but has a lower number`);
+  const expected = addDays(a.date, 1);
+  if (b.date > expected && b.date > today) warn(`Puzzle ${b.id}`, `no new puzzle between ${a.date} and ${b.date}: players will see puzzle ${a.id} again on ${expected}`);
+}
+if (dated.length) {
+  const last = dated[dated.length - 1];
+  if (!dated.some(p => p.date === today)) warn('Schedule', `nothing is released today (${today}); players see the most recent earlier puzzle`);
+  const [ly, lm, ld] = last.date.split('-').map(Number), [ty, tm, td] = today.split('-').map(Number);
+  const daysLeft = Math.round((new Date(ly, lm - 1, ld) - new Date(ty, tm - 1, td)) / 864e5);
+  const nextId = Math.max(...puzzles.map(p => p.id).filter(Number.isInteger)) + 1;
+  const nextDate = last.date < today ? addDays(today, 1) : addDays(last.date, 1);
+  console.log(`\n${daysLeft > 0 ? `Queued until ${last.date} (${daysLeft} day${daysLeft === 1 ? '' : 's'} after today).` : 'Nothing is queued after today.'}`);
+  console.log(`Next free date: ${nextDate}, puzzle no. ${nextId}.`);
+  if (daysLeft < 3) warn('Schedule', `only ${Math.max(daysLeft, 0)} day${daysLeft === 1 ? '' : 's'} of puzzles queued after today`);
+}
+
 console.log(`\n${puzzles.length} puzzles checked: ${errors} error${errors === 1 ? '' : 's'}, ${warnings} warning${warnings === 1 ? '' : 's'}.`);
 if (errors) { console.log('Fix the errors (✗) before publishing.'); process.exit(1); }
