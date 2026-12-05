@@ -22,14 +22,14 @@ window.PUZZLES = [
   groupA: [
     { name: 'TV remote',      why: 'Two AAs in the back.' },
     { name: 'Wall clock',     why: 'A single AA keeps most of them ticking for months.' },
-    { name: 'Torch',          why: 'The batteries live in the handle.' },
+    { name: 'Flashlight',     why: 'The batteries live in the handle.' },
     { name: 'Kitchen scales', why: 'Usually a coin cell or a couple of AAAs underneath.' },
   ],
   groupB: [
-    { name: 'Microwave',      odd: true,  why: 'Mains only. A power cut stops it dead.' },
-    { name: 'Robot vacuum',   odd: false, why: 'Runs on a rechargeable battery, and drives itself back to its dock to charge.' },
-    { name: 'Cordless kettle', odd: true, why: '“Cordless” only means it lifts off its base. The base still plugs into the wall.' },
-    { name: 'Cordless drill', odd: false, why: 'Runs on a clip-on rechargeable battery pack.' },
+    { name: 'Microwave',       odd: true,  why: 'Mains only. A power cut stops it dead.' },
+    { name: 'Robot vacuum',    odd: false, why: 'Runs on a rechargeable battery, and drives itself back to its dock to charge.' },
+    { name: 'Electric kettle', odd: true, why: 'The base still plugs into the wall.' },
+    { name: 'Cordless drill',  odd: false, why: 'Runs on a clip-on rechargeable battery pack.' },
   ],
   answer: {
     lead: 'Group A are all',
