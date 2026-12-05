@@ -52,7 +52,7 @@ Always fill in `examples` with real guesses you expect. The checker tests each o
 
 ## Player progress and stats
 
-Everything is saved in the player's own browser (`localStorage`, under the key `lcd:v1`), with no server.
+Everything is saved in the player's own browser (`localStorage`, under the key `lcd:v2`), with no server.
 
 - **One go per puzzle.** Once a puzzle is finished, won or lost, Play becomes "See today's result" and opens the saved result. It also shows a countdown to the next scheduled puzzle. Archive puzzles also lock once played, and get a ✓.
 - **Refreshing doesn't reset a game.** Picks, mistakes, hints and the typed guess are saved as you play, so reloading the page doesn't give you your mistakes back.

@@ -275,7 +275,7 @@ const fresh=()=>({picks:new Set(),mistakes:0,hints:0,traitOk:false,ruled:new Set
 
 // Saved in this browser only (localStorage), no server involved.
 // records: finished puzzles, keyed by puzzle id. progress: unfinished games.
-const KEY='lcd:v1';
+const KEY='lcd:v2';
 let DB=null;
 try{DB=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!DB||DB.v!==1)DB={v:1,records:{},progress:{}};
