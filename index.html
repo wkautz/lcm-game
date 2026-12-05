@@ -125,6 +125,20 @@ pre.share{background:var(--b);border-radius:8px;padding:12px;font:15px/1.5 "Libr
 .mline{font-size:14px;color:var(--mute);margin:0 0 12px;text-align:center}
 .dist .st{grid-template-columns:4.5em minmax(0,1fr) 2em}
 .note{font-size:12px;color:var(--mute);margin:10px 0 0}
+.how p{margin:0 0 8px;font-size:15px}.how h3{font-size:15px;font-weight:700;margin:16px 0 4px}.how ol{margin:8px 0}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}
+.chip{font-size:12px;font-weight:700;padding:5px 9px;border-radius:6px}
+.chip.ca{background:var(--a);color:var(--aink)}.chip.cb{background:var(--b)}.chip.co{border:2px solid var(--pick);padding:3px 7px}
+.coach{background:var(--ink);color:var(--bg);border-radius:12px;padding:14px 16px;margin:0 0 14px;font-size:15px;line-height:1.45}
+.coach p{margin:4px 0 0}
+.cstep{font-size:12px;opacity:.7;font-weight:500}
+.crow{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.cbtn{min-height:40px;padding:0 16px;border-radius:999px;border:1.5px solid var(--bg);background:transparent;color:var(--bg);font:inherit;font-size:14px;font-weight:500;cursor:pointer}
+.cbtn.solid{background:var(--bg);color:var(--ink)}
+.cbtn.ghost{border-color:transparent;text-decoration:underline;opacity:.8}
+.focus{outline:3px solid var(--pick);outline-offset:5px;border-radius:10px;animation:pulse 1.6s ease-in-out 3}
+@keyframes pulse{50%{outline-color:transparent}}
+@media(prefers-reduced-motion:reduce){.focus{animation:none}}
 .proto{margin-top:36px;padding-top:12px;border-top:1px dashed var(--line);text-align:center;font-size:13px;color:var(--mute)}
 </style>
 </head>
@@ -160,7 +174,7 @@ pre.share{background:var(--b);border-radius:8px;padding:12px;font:15px/1.5 "Libr
   <p class="lab">Group B · tap any that don't have it</p>
   <div class="grid" id="gridB"></div>
 
-  <div class="answer">
+  <div class="answer" id="answerBox">
     <label class="lab" for="trait" style="display:block">What do the items in group A have in common?</label>
     <input type="text" id="trait" placeholder="They all…" autocomplete="off">
     <p class="err" id="err" role="alert"></p>
@@ -171,7 +185,7 @@ pre.share{background:var(--b);border-radius:8px;padding:12px;font:15px/1.5 "Libr
   </div>
   <div id="feed" aria-live="polite"></div>
   <div class="hints" id="hints"></div>
-  <div class="row">
+  <div class="row" id="hintRow">
     <button class="btn" id="hintBtn">Hint</button>
     <button class="btn" id="clearBtn">Deselect all</button>
     <button class="btn solid" id="submitBtn">Submit</button>
@@ -180,17 +194,20 @@ pre.share{background:var(--b);border-radius:8px;padding:12px;font:15px/1.5 "Libr
 
 <section class="screen" id="result" hidden>
   <div class="top"><span class="serif">Lowest Common Denominator</span><span class="meta" id="dateLine2"></span></div>
+  <div class="coach" id="tutDone" hidden><span class="cstep">Tutorial complete</span><p id="tutDoneText"></p><div class="crow"><button class="cbtn solid" id="tutPlay">Play today’s puzzle</button></div></div>
   <div class="banner"><p class="serif" id="resTitle"></p><p id="resSub"></p></div>
   <div class="trait"><div style="font-size:13px;opacity:.75" id="traitLead"></div><div class="serif" id="traitName"></div></div>
   <p class="lab" style="text-align:center">Tap a tile to see why</p><div class="rb" id="rbA"></div><div class="bar" aria-hidden="true"></div><div class="rb" id="rbB"></div>
   <div class="stats" id="statsBox"><p class="lab">How everyone did today</p><div id="stats"></div><p class="meta" style="font-size:12px">Sample numbers for the prototype.</p></div>
   <p class="trivia" id="triviaBox"><span>Pub fact</span><span id="triviaText" style="display:inline;font:inherit;color:inherit;margin:0"></span></p>
   <div class="score" id="score"></div>
+  <div id="afterGame">
   <pre class="share" id="share"></pre>
   <div class="row"><button class="btn solid" id="copyBtn">Copy result</button></div>
   <p class="meta" id="copied" style="text-align:center;min-height:22px"></p>
   <p class="next" id="nextLine2" style="text-align:center"></p>
   <div class="mine"><p class="lab">Your stats</p><div id="myStats"></div></div>
+  </div>
 </section>
 
 <div class="proto"><button class="link" id="restart" style="min-height:0">Back to the start</button><span id="devTools" hidden> · Preview mode · <button class="link" id="clearData" style="min-height:0">Clear my saved data</button></span></div>
@@ -205,26 +222,32 @@ pre.share{background:var(--b);border-radius:8px;padding:12px;font:15px/1.5 "Libr
 </div>
 
 <div class="scrim" id="how" hidden role="dialog" aria-modal="true" aria-labelledby="howT">
-  <div class="card">
+  <div class="card how">
     <h2 id="howT">How to play</h2>
-    <p style="margin:0;color:var(--mute)">Everything in group A has one thing in common. At least one item in group B doesn't have it.</p>
+    <p>Every item in <b>group A</b> shares one hidden trait. <b>Group B</b> is a mix: some items have that trait too, and at least one doesn’t.</p>
     <ol>
-      <li><b>Tap the group B items</b> that don't have it.</li>
-      <li><b>Name the thing</b> group A shares, then submit.</li>
-      <li>Find the trait and at least one odd one out to <b>solve it</b>. Find every odd one out for a <b>clean sweep</b> and more points.</li>
-      <li>Pick an item that does have it, or name the wrong thing, and you lose one of 4 mistakes.</li>
+      <li><b>Spot the odd ones out.</b> Tap each item in group B that you think doesn’t have the trait.</li>
+      <li><b>Name the trait.</b> Type what group A has in common, in your own words, and press Submit.</li>
     </ol>
-    <div class="ex"><span class="mini" style="background:#f6d44f;color:#2b2300">Group A</span> share the thing</div>
-    <div class="ex"><span class="mini" style="background:#b9375e;color:#fff">Picked</span> you think it doesn't have it</div>
-    <p style="font-size:14px;color:var(--mute)">Hints cost points. A new puzzle every day.</p>
-    <button class="btn solid" id="howClose" style="width:100%">Got it</button>
+    <h3>Winning</h3>
+    <p><b>Solved:</b> the right trait and at least one odd one out.<br><b>Clean sweep:</b> the right trait and every odd one out, for more points.</p>
+    <h3>Mistakes</h3>
+    <p>You can make 4. Tapping an item that does have the trait, or naming the wrong trait, costs one. A guess that’s close costs nothing: you’ll be asked to be more specific.</p>
+    <h3>Hints</h3>
+    <p>Each puzzle has 3 hints. The first tells you what kind of trait to look for, the second rules out an item in group B, and the third nearly gives the answer away. Each hint costs points.</p>
+    <h3>Example</h3>
+    <div class="chips"><span class="chip ca">Banana</span><span class="chip ca">Fig</span><span class="chip ca">Strawberry</span><span class="chip ca">Passion fruit</span></div>
+    <div class="chips"><span class="chip co">Papaya</span><span class="chip co">Mango</span><span class="chip cb">Blueberry</span><span class="chip cb">Kiwi</span></div>
+    <p>The trait is <b>edible seeds</b>. You eat the seeds of every fruit in group A, but papaya seeds and mango stones get thrown away, so those two are the odd ones out. Blueberry and kiwi have edible seeds too.</p>
+    <p class="meta" style="margin-top:10px">A new puzzle every day, and one go at each.</p>
+    <div class="row" style="margin-top:14px"><button class="btn" id="howTut">Play the tutorial</button><button class="btn solid" id="howClose">Got it</button></div>
   </div>
 </div>
 
 <script src="judge.js"></script>
 <script src="puzzles.js"></script>
 <script>
-{
+(()=>{
 // Optional: the address of a server-side judge (for example an LLM-backed
 // function). Leave empty to judge with the keyword rules in puzzles.js only.
 // When set, guesses the keyword rules reject are sent there for a second opinion.
@@ -238,6 +261,10 @@ const pad=n=>String(n).padStart(2,'0');
 const now=new Date(), today=`${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())}`;
 const preview=location.hash==='#preview';
 const all=(window.PUZZLES||[]).slice().sort((a,b)=>a.date<b.date?-1:1);
+if(!all.length||!window.LCDJudge){
+  document.querySelector('.wrap').innerHTML='<section style="min-height:70vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px"><h1 style="font-size:32px;margin:0">Lowest Common Denominator</h1><p style="margin:0">Today’s puzzle couldn’t load. Refresh the page to try again.</p></section>';
+  return;
+}
 const live=preview?all:all.filter(p=>p.date<=today);
 const avail=live.length?live:all.slice(0,1);
 const current=avail[avail.length-1];
@@ -255,7 +282,7 @@ if(!DB||DB.v!==1)DB={v:1,records:{},progress:{}};
 const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){}};
 const toState=r=>({picks:new Set(r.picks||[]),mistakes:r.mistakes||0,hints:r.hints||0,traitOk:!!r.traitOk,ruled:new Set(r.ruled||[]),log:r.log||[]});
 function saveProgress(){
-  if(!S||DB.records[P.id])return;
+  if(!S||T!==null||DB.records[P.id])return;
   DB.progress[P.id]={picks:[...S.picks],mistakes:S.mistakes,hints:S.hints,traitOk:S.traitOk,ruled:[...S.ruled],log:S.log,guess:$('trait').value};
   persist();
 }
@@ -326,7 +353,7 @@ function renderBoard(){
 $('gridB').addEventListener('click',e=>{
   const b=e.target.closest('button.tile');if(!b||busy)return;
   const i=+b.dataset.i;S.picks.has(i)?S.picks.delete(i):S.picks.add(i);
-  $('err').textContent='';renderBoard();saveProgress();
+  $('err').textContent='';renderBoard();saveProgress();if(T!==null)tutPick(i);
 });
 $('trait').addEventListener('input',()=>{$('err').textContent='';saveProgress()});
 $('trait').addEventListener('keydown',e=>{if(e.key==='Enter')submit()});
@@ -335,6 +362,7 @@ $('hintBtn').onclick=()=>{
   if(S.hints>=P.hints.length)return;S.hints++;
   if(S.hints===2&&P.hint2RulesOut){const i=P.groupB.findIndex(x=>x.name===P.hint2RulesOut);if(i>=0){S.ruled.add(i);S.picks.delete(i)}}
   renderBoard();saveProgress();
+  if(T===3)tutGo(4,'<b>That’s a hint.</b> ');
 };
 
 async function judgeGuess(txt){
@@ -363,7 +391,13 @@ async function submit(){
   if(v==='ok'){if(!S.traitOk)lines.push('That\'s the trait. It\'s locked in.');S.traitOk=true}
   else if(v==='near')lines.push(P.answer.nearMessage||'Close. Be more specific.');
   else {miss=true;lines.push('That\'s not what group A shares.')}
-  if(miss)S.mistakes++;
+  if(miss&&T===null)S.mistakes++;
+  if(T!==null&&!(!wrongPick&&S.traitOk)){
+    if(T<4)tutGo(4);
+    tutSay(wrongPick?'One of your picks does have the trait. <b>Tap it to unpick it</b>, then submit again. Mistakes are free in the tutorial.'
+      :v==='near'?'<b>Close!</b> Every fruit has seeds. What do you do with the seeds of the group A fruits? Mistakes are free in the tutorial.'
+      :'Not quite. Think about what happens to the seeds when you eat each fruit in group A, or press <b>Fill it in for me</b>. Mistakes are free in the tutorial.');
+  }
   S.log.push({wrongPick,v});
   if(!wrongPick&&S.traitOk)return finish(true);
   if(S.mistakes>=MAX)return finish(false);
@@ -374,6 +408,7 @@ async function submit(){
 $('submitBtn').onclick=submit;
 
 function finish(won,isNew=true){
+  const tut=T!==null;if(tut){isNew=false;endTutorial()}
   const B=P.groupB,outs=B.map((x,i)=>i).filter(i=>B[i].odd);
   const found=outs.filter(i=>S.picks.has(i)).length;
   const sweep=won&&found===outs.length;
@@ -410,6 +445,13 @@ function finish(won,isNew=true){
     delete DB.progress[P.id];persist();
   }
   $('myStats').innerHTML=statsHTML(won?S.mistakes:4);
+  $('afterGame').hidden=tut;$('tutDone').hidden=!tut;$('score').hidden=tut;
+  if(tut){
+    T='done';DB.tutorialDone=true;persist();
+    $('tutDoneText').innerHTML=(sweep?'<b>Clean sweep!</b> You found the trait and both odd ones out, the highest-scoring way to win.'
+      :'<b>You solved it!</b> Mango was an odd one out too: nobody eats a mango stone. Finding every odd one out is a <b>clean sweep</b>, worth more points.')
+      +' In real puzzles, mistakes and hints take points off your score. Tap any tile below to see why it’s there.';
+  }
   tick();
   show('result');
 }
@@ -419,10 +461,64 @@ $('copyBtn').onclick=async()=>{
   catch(e){$('copied').textContent='Copy isn\'t available here. Select the text above instead.'}
 };
 
-let seenHow=Object.keys(DB.records).length+Object.keys(DB.progress).length>0,pending=null;
-const openHow=then=>{pending=then||null;$('how').hidden=false;$('howClose').focus()};
+let pending=null;
+// ---------- Tutorial: a guided first game, shown once to new players ----------
+const TUTORIAL={id:0,date:today,
+  groupA:[{name:'Banana',why:'The black specks in the middle are tiny seeds, eaten with the flesh.'},{name:'Fig',why:'That crunch is hundreds of tiny seeds.'},{name:'Strawberry',why:'Around 200 seeds sit on the outside, and you eat every one.'},{name:'Passion fruit',why:'The pulp clings to crunchy black seeds you eat whole.'}],
+  groupB:[{name:'Papaya',odd:true,why:'The black seeds are scooped out and thrown away.'},{name:'Mango',odd:true,why:'One big, hard stone you cut around.'},{name:'Blueberry',odd:false,why:'Tiny soft seeds you swallow without noticing.'},{name:'Kiwi',odd:false,why:'The ring of black seeds is eaten with the flesh.'}],
+  answer:{lead:'Group A all have',label:'Edible seeds',accept:[['seed','pip'],['edible','eat','consum','swallow','chew','crunch']],near:['seed','pip'],nearMessage:'Close. Every fruit here has seeds, so be more specific.',reject:['inedible','not edible',"can't eat",'cant eat',"don't eat",'dont eat','not eat','no seed','seedless','uneaten']},
+  hints:['Forget the skin and colour. Think about what happens when you take a bite.','Blueberry has the trait, so it is ruled out of group B.','Two words: E _ _ _ _ _ _   S _ _ _ _'],
+  hint2RulesOut:'Blueberry',trivia:'Botanically, each “seed” on a strawberry is a separate tiny fruit with its own seed inside.'};
+const TSTEPS=[
+  {t:'gridA',text:'<b>This is group A.</b> These four fruits all share one hidden trait. Your job is to work out what it is.',next:'Next'},
+  {t:'gridB',text:'<b>This is group B.</b> At least one of these fruits doesn’t have the trait. Some do have it, just to throw you off.',next:'Next'},
+  {t:'gridB',text:'Think about eating a banana, a fig, a strawberry and a passion fruit. What happens to the seeds? <b>Tap a fruit in group B whose seeds you wouldn’t eat.</b>'},
+  {t:'hintRow',text:'Stuck on a puzzle? There are 3 hints. Normally each one costs points, but here they’re free. <b>Try one</b>, or skip ahead.',next:'Skip'},
+  {t:'answerBox',text:'Now <b>type what group A has in common</b>, in your own words, and press Submit.',fill:true},
+];
+let T=null,afterTut=null;
+const coachEl=document.createElement('div');coachEl.className='coach';coachEl.hidden=true;
+coachEl.innerHTML='<span class="cstep" id="cStep"></span><p id="cText"></p><div class="crow"><button class="cbtn solid" id="cNext"></button><button class="cbtn" id="cFill">Fill it in for me</button><button class="cbtn ghost" id="cSkip">Skip tutorial</button></div>';
+document.body.appendChild(coachEl);
+function tutGo(n,prefix=''){
+  T=n;const st=TSTEPS[n],target=$(st.t);
+  document.querySelectorAll('.focus').forEach(el=>el.classList.remove('focus'));
+  target.classList.add('focus');target.parentNode.insertBefore(coachEl,target);
+  $('cStep').textContent=`Tutorial · step ${n+1} of ${TSTEPS.length}`;
+  $('cText').innerHTML=prefix+st.text;
+  $('cNext').hidden=!st.next;$('cNext').textContent=st.next||'';$('cFill').hidden=!st.fill;
+  coachEl.hidden=false;
+  coachEl.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+}
+function tutSay(html){$('cText').innerHTML=html}
+function startTutorial(next){
+  afterTut=next||current;P=TUTORIAL;S=fresh();
+  $('trait').value='';$('feed').innerHTML='';$('err').textContent='';
+  renderBoard();show('game');tutGo(0);
+}
+function endTutorial(){
+  T=null;coachEl.hidden=true;document.querySelectorAll('.focus').forEach(el=>el.classList.remove('focus'));
+}
+function finishTutorialAndPlay(){
+  endTutorial();$('tutDone').hidden=true;DB.tutorialDone=true;persist();P=afterTut||current;start();
+}
+$('cNext').onclick=()=>{if(T<TSTEPS.length-1)tutGo(T+1)};
+$('cFill').onclick=()=>{$('trait').value='edible seeds';$('err').textContent='';$('trait').focus()};
+$('cSkip').onclick=finishTutorialAndPlay;
+$('tutPlay').onclick=finishTutorialAndPlay;
+$('howTut').onclick=()=>{$('how').hidden=true;pending=null;startTutorial(P&&P!==TUTORIAL?P:current)};
+function tutPick(i){
+  if(T!==2&&T!==3&&T!==4)return;
+  const x=P.groupB[i],on=S.picks.has(i);
+  if(on&&!x.odd){tutSay(`You swallow ${x.name.toLowerCase()} seeds without noticing, so ${x.name.toLowerCase()} has the trait. <b>Tap it again to unpick it</b>, then try another.`);return}
+  const allOdd=S.picks.size&&[...S.picks].every(j=>P.groupB[j].odd);
+  if(T===2&&on&&allOdd)tutGo(3,`<b>Right.</b> ${esc(x.why)} `);
+  else if(T===2&&allOdd)tutGo(3);
+}
+
+const openHow=then=>{pending=then||null;$('how').hidden=false;$('how').querySelector('.card').scrollTop=0;$('howClose').focus({preventScroll:true})};
 const closeHow=()=>{$('how').hidden=true;const p=pending;pending=null;if(p)p()};
-$('howBtn').onclick=()=>{seenHow=true;openHow()};$('howBtn2').onclick=()=>openHow();
+$('howBtn').onclick=()=>openHow();$('howBtn2').onclick=()=>openHow();
 $('howClose').onclick=closeHow;
 $('how').addEventListener('click',e=>{if(e.target.id==='how')closeHow()});
 document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('how').hidden)closeHow();$('statsModal').hidden=true});
@@ -435,14 +531,15 @@ function start(){
   $('feed').innerHTML=prog&&prog.mistakes?`<div class="feed bad"><p>Welcome back. ${MAX-prog.mistakes} mistake${MAX-prog.mistakes===1?'':'s'} left.</p></div>`:'';
   $('err').textContent='';renderBoard();show('game');
 }
-const go=()=>{if(!seenHow&&!DB.records[P.id]){seenHow=true;openHow(start)}else start()};
+const isNewPlayer=()=>!DB.tutorialDone&&!Object.keys(DB.records).length&&!Object.keys(DB.progress).length;
+const go=()=>{if(isNewPlayer())startTutorial(P);else start()};
 $('playBtn').onclick=()=>{P=current;go()};
 $('archive').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(!b)return;P=all.find(p=>String(p.id)===b.dataset.id);go()});
-$('restart').onclick=()=>{pending=null;$('how').hidden=true;renderLanding();show('landing')};
+$('restart').onclick=()=>{endTutorial();pending=null;$('how').hidden=true;renderLanding();show('landing')};
 $('devTools').hidden=!preview;
 $('clearData').onclick=()=>{DB={v:1,records:{},progress:{}};persist();location.reload()};
 S=fresh();renderLanding();show('landing');
-}
+})();
 </script>
 </body>
 </html>

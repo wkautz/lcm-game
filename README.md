@@ -57,7 +57,8 @@ Everything is saved in the player's own browser (`localStorage`, under the key `
 - **One go per puzzle.** Once a puzzle is finished, won or lost, Play becomes "See today's result" and opens the saved result. It also shows a countdown to the next scheduled puzzle. Archive puzzles also lock once played, and get a ✓.
 - **Refreshing doesn't reset a game.** Picks, mistakes, hints and the typed guess are saved as you play, so reloading the page doesn't give you your mistakes back.
 - **Stats:** played, win %, current and max streak, clean sweeps, average score, and how many mistakes each win took. Streaks only count puzzles solved on the day they came out, so playing the archive can't fill in gaps.
-- **Testing:** in `#preview` mode, the footer has **Clear my saved data**.
+- **Tutorial:** first-time players are walked through the fruits puzzle before their first real one. It's built into `index.html` (search for `TUTORIAL`), so it keeps working even if puzzle no. 1 is changed. Anyone can replay it from **How to play**. Nothing in it counts towards stats.
+- **Testing:** in `#preview` mode, the footer has **Clear my saved data**, which also brings back the tutorial.
 
 Limits to know: saved data belongs to one browser on one device. It disappears if the player clears site data or uses private browsing, and Safari deletes it after about 7 days without a visit. Anyone who wants to cheat can clear it and play again. A backend with accounts is the only fix for that.
 
