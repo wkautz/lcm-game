@@ -138,8 +138,8 @@ pre.share{background:var(--b);border-radius:8px;padding:12px;font:15px/1.5 "Libr
     <button class="btn solid" id="playBtn">Play</button>
   </div>
   <p class="meta" id="dateLine"></p>
-  <p class="meta">Puzzle no. 3</p>
-  <p class="meta" id="archive" style="margin-top:8px">From the archive: <button class="link" data-p="0">no. 1</button> · <button class="link" data-p="1">no. 2</button></p>
+  <p class="meta" id="puzzleNo"></p>
+  <p class="meta" id="archive" style="margin-top:8px"></p>
 </section>
 
 <section class="screen" id="game" hidden>
@@ -173,8 +173,8 @@ pre.share{background:var(--b);border-radius:8px;padding:12px;font:15px/1.5 "Libr
   <div class="banner"><p class="serif" id="resTitle"></p><p id="resSub"></p></div>
   <div class="trait"><div style="font-size:13px;opacity:.75" id="traitLead"></div><div class="serif" id="traitName"></div></div>
   <p class="lab" style="text-align:center">Tap a tile to see why</p><div class="rb" id="rbA"></div><div class="bar" aria-hidden="true"></div><div class="rb" id="rbB"></div>
-  <div class="stats"><p class="lab">How everyone did today</p><div id="stats"></div><p class="meta" style="font-size:12px">Sample numbers for the prototype.</p></div>
-  <p class="trivia"><span>Pub fact</span><span id="triviaText" style="display:inline;font:inherit;color:inherit;margin:0"></span></p>
+  <div class="stats" id="statsBox"><p class="lab">How everyone did today</p><div id="stats"></div><p class="meta" style="font-size:12px">Sample numbers for the prototype.</p></div>
+  <p class="trivia" id="triviaBox"><span>Pub fact</span><span id="triviaText" style="display:inline;font:inherit;color:inherit;margin:0"></span></p>
   <div class="score" id="score"></div>
   <pre class="share" id="share"></pre>
   <div class="row"><button class="btn solid" id="copyBtn">Copy result</button></div>
@@ -202,83 +202,57 @@ pre.share{background:var(--b);border-radius:8px;padding:12px;font:15px/1.5 "Libr
   </div>
 </div>
 
+<script src="judge.js"></script>
+<script src="puzzles.js"></script>
 <script>
 {
-const norm=t=>t.toLowerCase().replace(/[’']/g,"'").replace(/[^a-z' ]/g,' ');
-const PUZ=[
-{no:1,lead:'Group A all have',answer:'Edible seeds',ruleOut:2,
- A:[{n:'Banana',f:'The black specks in the middle are tiny seeds, eaten with the flesh.'},
-  {n:'Fig',f:'That crunch is hundreds of tiny seeds.'},
-  {n:'Strawberry',f:'Around 200 seeds sit on the outside, and you eat every one.'},
-  {n:'Passion fruit',f:'The pulp clings to crunchy black seeds you eat whole.'}],
- B:[{n:'Papaya',out:true,f:'The black seeds are scooped out and thrown away.'},
-  {n:'Mango',out:true,f:'One big, hard stone you cut around.'},
-  {n:'Blueberry',out:false,f:'Tiny soft seeds you swallow without noticing.'},
-  {n:'Kiwi',out:false,f:'The ring of black seeds is eaten with the flesh.'}],
- hints:['Forget the skin and colour. Think about what happens when you take a bite.','Blueberry has the trait, so it is ruled out of group B.','Two words: E _ _ _ _ _ _   S _ _ _ _'],
- judge(t){const seed=/\b(seed|seeds|seeded|pip|pips)\b/.test(t),neg=/(inedible|not edible|can't eat|cant eat|don't eat|dont eat|no seeds|seedless|not eaten|uneaten)/.test(t),eat=/(edible|\beat|eaten|eatable|consum|swallow|chew|crunch)/.test(t);
-  return seed&&eat&&!neg?'ok':seed&&!neg?'near':'no'},
- nearMsg:'Close. Every fruit here has seeds, so be more specific.',
- trivia:'Botanically, each “seed” on a strawberry is a separate tiny fruit with its own seed inside.',
- stats:{solved:74,sweep:35,0:41,1:68}},
-{no:2,lead:'Group A are all',answer:'Flower buds',ruleOut:1,
- A:[{n:'Broccoli',f:'Each head is a cluster of unopened flower buds. Leave it too long and it blooms yellow.'},
-  {n:'Cauliflower',f:'The white curd is a dense mass of flower buds that never developed.'},
-  {n:'Artichoke',f:'An unopened thistle flower. Left on the plant, it blooms purple.'},
-  {n:'Capers',f:'The pickled flower buds of a Mediterranean shrub.'}],
- B:[{n:'Asparagus',out:true,f:'A young shoot, cut before it grows into a feathery fern.'},
-  {n:'Cloves',out:false,f:'Dried flower buds from an evergreen tree.'},
-  {n:'Brussels sprouts',l:'Brussels sprouts',out:true,f:'Buds, but leaf buds: each one is a tiny cabbage.'},
-  {n:'Leek',out:true,f:'Tightly wrapped layers of leaf bases.'}],
- hints:['Think botany. Which part of the plant ends up on your plate?','Cloves have the trait, so they are ruled out of group B.','Two words: F _ _ _ _ _   B _ _ _'],
- judge(t){const neg=/(not (a |the )?flower|no flower|non flower)/.test(t);
-  if(/(flower|blossom|bloom|inflorescence|floret|petal)/.test(t)&&!neg)return 'ok';
-  return /\bbuds?\b/.test(t)&&!neg?'near':'no'},
- nearMsg:'Close. Be more specific about what kind.',
- trivia:'“Clove” comes from the Latin clavus, meaning nail, because of the bud’s shape.',
- stats:{solved:58,sweep:19,0:49,2:27,3:52}},
-{no:3,lead:'Group A all have',answer:'A hidden animal',ruleOut:2,
- A:[{n:'Pigeon',f:'<u>Pig</u>eon'},{n:'Beagle',f:'B<u>eagle</u>'},{n:'Antelope',f:'<u>Ant</u>elope'},{n:'Caterpillar',f:'<u>Cat</u>erpillar'}],
- B:[{n:'Elephant',out:false,f:'Eleph<u>ant</u>'},
-  {n:'Chameleon',out:true,f:'Looks like it hides a camel, but the letters don’t line up.'},
-  {n:'Wombat',out:false,f:'Wom<u>bat</u>'},
-  {n:'Hamster',out:true,f:'Hides ham, and ham isn’t an animal.'}],
- hints:['This one isn’t about biology.','Wombat has the trait, so it is ruled out of group B.','Two words: H _ _ _ _ _   A _ _ _ _ _'],
- judge(t){const an=/(animal|creature|beast|critter)/.test(t),hid=/(hidden|hide|hiding|inside|contain|within|in (the|their|its) names?|spell|letters|another|smaller|word)/.test(t);
-  if(an&&hid)return 'ok';
-  return /(hidden|word|letters|spell)/.test(t)?'near':'no'},
- nearMsg:'Close. What exactly is hiding in there?',
- trivia:'“Chameleon” comes from the Greek for “ground lion”, so there is an animal in there after all, just not in English.',
- stats:{solved:61,sweep:33,1:55,3:39}}];
-let P=PUZ[2];
+// Optional: the address of a server-side judge (for example an LLM-backed
+// function). Leave empty to judge with the keyword rules in puzzles.js only.
+// When set, guesses the keyword rules reject are sent there for a second opinion.
+const REMOTE_JUDGE_URL = '';
 
 const HINT_COST=[10,10,15], MAX=4;
 const $=id=>document.getElementById(id);
-let S;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const pad=n=>String(n).padStart(2,'0');
+const now=new Date(), today=`${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())}`;
+const preview=location.hash==='#preview';
+const all=(window.PUZZLES||[]).slice().sort((a,b)=>a.date<b.date?-1:1);
+const live=preview?all:all.filter(p=>p.date<=today);
+const avail=live.length?live:all.slice(0,1);
+const current=avail[avail.length-1];
+const fmt=(iso,opts)=>{const [y,m,d]=iso.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('en-GB',opts)};
+
+let P=current,S,busy=false;
 const fresh=()=>({picks:new Set(),mistakes:0,hints:0,traitOk:false,ruled:new Set(),log:[]});
 
-const d=new Date();
-$('dateLine').textContent=d.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
-$('dateLine2').textContent=d.toLocaleDateString('en-GB',{day:'numeric',month:'short'});
+function renderLanding(){
+  $('dateLine').textContent=fmt(current.date,{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  $('puzzleNo').textContent=`Puzzle no. ${current.id}${preview?' · preview mode':''}`;
+  const older=avail.filter(p=>p!==current).reverse();
+  $('archive').hidden=!older.length;
+  $('archive').innerHTML='From the archive: '+older.map(p=>`<button class="link" data-id="${p.id}">no. ${p.id}</button>`).join(' · ');
+}
 
 function show(id){for(const s of ['landing','game','result'])$(s).hidden=s!==id;window.scrollTo(0,0)}
 
 function renderBoard(){
-  $('gridA').innerHTML=P.A.map(x=>`<div class="tile a">${x.n}</div>`).join('');
-  $('gridB').innerHTML=P.B.map((x,i)=>{
-    if(S.ruled.has(i))return `<div class="tile ruled" aria-label="${x.n}, ruled out">${x.n}<small>has it</small></div>`;
+  $('gridA').innerHTML=P.groupA.map(x=>`<div class="tile a">${esc(x.name)}</div>`).join('');
+  $('gridB').innerHTML=P.groupB.map((x,i)=>{
+    if(S.ruled.has(i))return `<div class="tile ruled" aria-label="${esc(x.name)}, ruled out">${esc(x.name)}<small>has it</small></div>`;
     const p=S.picks.has(i);
-    return `<button class="tile b${p?' picked':''}" data-i="${i}" aria-pressed="${p}">${x.n}${p?'<small>doesn\'t have it</small>':''}</button>`}).join('');
+    return `<button class="tile b${p?' picked':''}" data-i="${i}" aria-pressed="${p}">${esc(x.name)}${p?'<small>doesn\'t have it</small>':''}</button>`}).join('');
   $('dots').innerHTML=Array.from({length:MAX},(_,i)=>`<span class="dot${i<S.mistakes?' used':''}"></span>`).join('');
   $('pickCount').textContent=`${S.picks.size} picked`;
-  $('hintBtn').textContent=S.hints<3?`Hint (${S.hints+1} of 3)`:'No hints left';
-  $('hints').innerHTML=P.hints.slice(0,S.hints).map((h,i)=>`<div class="hint"><b>Hint ${i+1}</b>${h}</div>`).join('');
+  $('hintBtn').textContent=S.hints<P.hints.length?`Hint (${S.hints+1} of ${P.hints.length})`:'No hints left';
+  $('hints').innerHTML=P.hints.slice(0,S.hints).map((h,i)=>`<div class="hint"><b>Hint ${i+1}</b>${esc(h)}</div>`).join('');
   const t=$('trait');
   if(S.traitOk){t.classList.add('solved');t.readOnly=true}else{t.classList.remove('solved');t.readOnly=false}
 }
 
 $('gridB').addEventListener('click',e=>{
-  const b=e.target.closest('button.tile');if(!b)return;
+  const b=e.target.closest('button.tile');if(!b||busy)return;
   const i=+b.dataset.i;S.picks.has(i)?S.picks.delete(i):S.picks.add(i);
   $('err').textContent='';renderBoard();
 });
@@ -286,26 +260,39 @@ $('trait').addEventListener('input',()=>{$('err').textContent=''});
 $('trait').addEventListener('keydown',e=>{if(e.key==='Enter')submit()});
 $('clearBtn').onclick=()=>{S.picks.clear();renderBoard()};
 $('hintBtn').onclick=()=>{
-  if(S.hints>=3)return;S.hints++;
-  if(S.hints===2){S.ruled.add(P.ruleOut);S.picks.delete(P.ruleOut)}
+  if(S.hints>=P.hints.length)return;S.hints++;
+  if(S.hints===2&&P.hint2RulesOut){const i=P.groupB.findIndex(x=>x.name===P.hint2RulesOut);if(i>=0){S.ruled.add(i);S.picks.delete(i)}}
   renderBoard();
 };
 
-function submit(){
+async function judgeGuess(txt){
+  const local=LCDJudge.judge(txt,P.answer);
+  if(local!=='no'||!REMOTE_JUDGE_URL)return local;
+  try{
+    const r=await fetch(REMOTE_JUDGE_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({puzzleId:P.id,guess:txt})});
+    const j=await r.json();
+    return ['ok','near','no'].includes(j.verdict)?j.verdict:local;
+  }catch(e){return local}
+}
+
+async function submit(){
+  if(busy)return;
   const txt=$('trait').value.trim();
   if(!S.picks.size&&!txt&&!S.traitOk){$('err').textContent='Pick at least one group B item and name the trait.';return}
   if(!S.picks.size){$('err').textContent='Pick at least one group B item first.';return}
   if(!txt&&!S.traitOk){$('err').textContent='Enter what group A has in common.';return}
-  const wrongPick=[...S.picks].some(i=>!P.B[i].out);
-  const v=S.traitOk?'ok':P.judge(norm(txt));
+  busy=true;$('submitBtn').textContent='Checking…';
+  const v=S.traitOk?'ok':await judgeGuess(txt);
+  busy=false;$('submitBtn').textContent='Submit';
+  const wrongPick=[...S.picks].some(i=>!P.groupB[i].odd);
   const lines=[];let miss=false;
   if(wrongPick){miss=true;lines.push('At least one item you picked does have it.')}
   else lines.push(`Your pick${S.picks.size>1?'s are':' is'} right.`);
   if(v==='ok'){if(!S.traitOk)lines.push('That\'s the trait. It\'s locked in.');S.traitOk=true}
-  else if(v==='near')lines.push(P.nearMsg);
+  else if(v==='near')lines.push(P.answer.nearMessage||'Close. Be more specific.');
   else {miss=true;lines.push('That\'s not what group A shares.')}
   if(miss)S.mistakes++;
-  S.log.push({wrongPick,v,n:S.picks.size});
+  S.log.push({wrongPick,v});
   if(!wrongPick&&S.traitOk)return finish(true);
   if(S.mistakes>=MAX)return finish(false);
   renderBoard();
@@ -315,31 +302,36 @@ function submit(){
 $('submitBtn').onclick=submit;
 
 function finish(won){
-  const B=P.B,outs=B.map((x,i)=>i).filter(i=>B[i].out);
+  const B=P.groupB,outs=B.map((x,i)=>i).filter(i=>B[i].odd);
   const found=outs.filter(i=>S.picks.has(i)).length;
   const sweep=won&&found===outs.length;
   $('resTitle').textContent=!won?'Out of mistakes':sweep?'Clean sweep':'Solved';
   $('resSub').textContent=!won?'Here\'s what you were looking for.':sweep?`You found the trait and ${outs.length===2?'both':'all '+outs.length} odd ones out.`:`You found the trait and ${found} of ${outs.length} odd ones out. Find them all next time for a clean sweep.`;
-  $('traitLead').textContent=P.lead;$('traitName').textContent=P.answer;$('triviaText').textContent=P.trivia;
+  $('traitLead').textContent=P.answer.lead||'Group A all have';$('traitName').textContent=P.answer.label;
+  $('triviaText').textContent=P.trivia||'';$('triviaBox').hidden=!P.trivia;
+  $('dateLine2').textContent=fmt(P.date,{day:'numeric',month:'short'});
   const TICK='<svg class="mk" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3L13 4.5"/></svg>',CROSS='<svg class="mk" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>';
   const card=(cls,on,front,back)=>`<button class="fl ${cls}${on?' on':''}" aria-pressed="${on}"><span class="in"><span class="fc">${front}</span><span class="fc bk">${back}</span></span></button>`;
-  $('rbA').innerHTML=P.A.map(x=>card('a',false,`${TICK}${x.n}`,`<b>${x.n}</b>${x.f}`)).join('');
+  $('rbA').innerHTML=P.groupA.map(x=>card('a',false,`${TICK}${esc(x.name)}`,`<b>${esc(x.name)}</b>${x.why}`)).join('');
   $('rbB').innerHTML=B.map((x,i)=>{const lab=S.picks.has(i)&&won?'You found it':'Missed';
-    return x.out?card('out',true,`${CROSS}${x.n}<small style="color:var(--pick);font-weight:500;font-size:11px">${lab}</small>`,`<span class="tagx">Odd one out · ${lab.toLowerCase()}</span><b>${x.n}</b>${x.f}`)
-      :card('b',false,`${TICK}${x.n}`,`<b>${x.n}</b>${x.f}`)}).join('');
-  const rowsS=[['Solved',P.stats.solved,won]].concat(outs.map(i=>['Found '+(B[i].l||B[i].n.toLowerCase()),P.stats[i],won&&S.picks.has(i)]),[['Clean sweep',P.stats.sweep,sweep]]);
-  $('stats').innerHTML=rowsS.map(([l,v,me])=>`<div class="st${me?' you':''}"><span>${l}${me?'<span class="you-tag">You</span>':''}</span><div class="track"><div class="fill" style="width:${v}%"></div></div><span class="r">${v}%</span></div>`).join('');
+    return x.odd?card('out',true,`${CROSS}${esc(x.name)}<small style="color:var(--pick);font-weight:500;font-size:11px">${lab}</small>`,`<span class="tagx">Odd one out · ${lab.toLowerCase()}</span><b>${esc(x.name)}</b>${x.why}`)
+      :card('b',false,`${TICK}${esc(x.name)}`,`<b>${esc(x.name)}</b>${x.why}`)}).join('');
+  const st=P.sampleStats;$('statsBox').hidden=!st;
+  if(st){
+    const rowsS=[['Solved',st.solved,won]].concat(outs.map(i=>['Found '+B[i].name,(st.found||{})[B[i].name],won&&S.picks.has(i)]),[['Clean sweep',st.cleanSweep,sweep]]).filter(r=>typeof r[1]==='number');
+    $('stats').innerHTML=rowsS.map(([l,v,me])=>`<div class="st${me?' you':''}"><span>${esc(l)}${me?'<span class="you-tag">You</span>':''}</span><div class="track"><div class="fill" style="width:${v}%"></div></div><span class="r">${v}%</span></div>`).join('');
+  }
   const rows=[];let total=0;
   if(won){const base=sweep?100:60;rows.push([sweep?'Clean sweep':'Solved',base]);total=base}
   else rows.push(['Not solved',0]);
   if(won){
     if(S.mistakes)rows.push([`Mistakes (${S.mistakes})`,-10*S.mistakes]);
-    for(let i=0;i<S.hints;i++)rows.push([`Hint ${i+1}`,-HINT_COST[i]]);
+    for(let i=0;i<S.hints;i++)rows.push([`Hint ${i+1}`,-(HINT_COST[i]||15)]);
     total=Math.max(10,total+rows.slice(1).reduce((a,r)=>a+r[1],0));
   }
   $('score').innerHTML=rows.map(r=>`<span>${r[0]}</span><span class="r">${r[1]>0?'+':''}${r[1]}</span>`).join('')+`<span class="t">Score</span><span class="r t">${total}</span>`;
   const tries=S.log.map(l=>l.v==='ok'&&!l.wrongPick?'🟩':l.v==='near'?'🟧':'🟥').join('');
-  $('share').textContent=`Lowest Common Denominator #${P.no}\n${won?(sweep?'Clean sweep':'Solved'):'Not solved'} · ${total} pts\nTries ${tries}\nHints ${S.hints}/3`;
+  $('share').textContent=`Lowest Common Denominator #${P.id}\n${won?(sweep?'Clean sweep':'Solved'):'Not solved'} · ${total} pts\nTries ${tries}\nHints ${S.hints}/${P.hints.length}`;
   $('copied').textContent='';
   show('result');
 }
@@ -358,10 +350,10 @@ $('how').addEventListener('click',e=>{if(e.target.id==='how')closeHow()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('how').hidden)closeHow()});
 function start(){S=fresh();$('trait').value='';$('feed').innerHTML='';$('err').textContent='';renderBoard();show('game')}
 const go=()=>{if(!seenHow){seenHow=true;openHow(start)}else start()};
-$('playBtn').onclick=()=>{P=PUZ[2];go()};
-$('archive').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;P=PUZ[+b.dataset.p];go()});
+$('playBtn').onclick=()=>{P=current;go()};
+$('archive').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(!b)return;P=all.find(p=>String(p.id)===b.dataset.id);go()});
 $('restart').onclick=()=>{seenHow=false;pending=null;$('how').hidden=true;show('landing')};
-S=fresh();show('landing');
+S=fresh();renderLanding();show('landing');
 }
 </script>
 </body>
