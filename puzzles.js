@@ -1,20 +1,24 @@
-// puzzles.js: every Lowest Common Denominator puzzle lives here.
+// puzzles.js: every Lowest Common Denominator puzzle lives here, in release order.
 //
-// TO ADD A PUZZLE: copy the TEMPLATE at the bottom of this file, paste it
-// above the closing `];`, fill it in, then run:
-//     node tools/check-puzzles.mjs
-// The checker catches typos, missing fields and answer rules that don't
-// behave the way your examples say they should.
+// QUEUEING PUZZLES
+// Each puzzle goes live at midnight (the player's local time) on its `date`.
+// Puzzles with a future date stay hidden, so you can queue up as many as you like.
+// To add one:
+//   1. Run `node tools/check-puzzles.mjs`. It prints the release schedule and
+//      the next free date and puzzle number.
+//   2. Copy the TEMPLATE at the bottom, paste it above the closing `];`,
+//      and fill it in with that date and number.
+//   3. Run the checker again and fix anything marked ✗.
+// To see queued puzzles before they go live, add #preview to the address:
+// they appear in the archive list with their release dates.
 //
-// Puzzles go live on their `date` (the player's local date). The landing page
-// shows the newest puzzle whose date has arrived; older ones go in the archive.
-// Add #preview to the URL to see future puzzles while testing.
+// The edible seeds puzzle isn't here: it's the tutorial, built into index.html.
 
 window.PUZZLES = [
 
 {
   id: 1,
-  date: '2026-11-26',
+  date: '2026-12-04',
   groupA: [
     { name: 'TV remote',      why: 'Two AAs in the back.' },
     { name: 'Wall clock',     why: 'A single AA keeps most of them ticking for months.' },
@@ -54,7 +58,7 @@ window.PUZZLES = [
 
 {
   id: 2,
-  date: '2026-11-27',
+  date: '2026-12-05',
   groupA: [
     { name: 'Ramen',          why: 'Instant noodles: a block of fried noodles and a flavour sachet.' },
     { name: 'Coffee',         why: 'Freeze-dried granules that dissolve in hot water.' },
@@ -93,7 +97,7 @@ window.PUZZLES = [
 
 {
   id: 3,
-  date: '2026-11-28',
+  date: '2026-12-06',
   groupA: [
     { name: 'Theme park', why: 'Roller coasters.' },
     { name: 'Pub',        why: 'Beer mats, also known as coasters.' },
@@ -132,7 +136,7 @@ window.PUZZLES = [
 
 {
   id: 4,
-  date: '2026-11-29',
+  date: '2026-12-07',
   groupA: [
     { name: 'Magnolia',       why: 'Tom Cruise plays motivational speaker Frank Mackey, a role that earned him an Oscar nomination.' },
     { name: 'The Outsiders',  why: 'An early small role as Steve Randle, alongside Patrick Swayze and Rob Lowe.' },
@@ -171,7 +175,7 @@ window.PUZZLES = [
 
 {
   id: 5,
-  date: '2026-11-30',
+  date: '2026-12-08',
   groupA: [
     { name: 'Paper',    why: 'Made from wood pulp.' },
     { name: 'Cork',     why: 'Stripped from the bark of the cork oak, which grows it back.' },
@@ -210,7 +214,7 @@ window.PUZZLES = [
 
 {
   id: 6,
-  date: '2026-12-01',
+  date: '2026-12-09',
   groupA: [
     { name: 'Switzerland', why: 'Surrounded by France, Germany, Austria, Liechtenstein and Italy.' },
     { name: 'Bolivia',     why: 'Lost its coastline to Chile in the War of the Pacific, but still keeps a navy on Lake Titicaca.' },
@@ -250,7 +254,7 @@ window.PUZZLES = [
 
 {
   id: 7,
-  date: '2026-12-02',
+  date: '2026-12-10',
   groupA: [
     { name: 'Sandwich',  why: 'The 4th Earl of Sandwich, who supposedly ate beef between bread at the card table.' },
     { name: 'Cardigan',  why: 'The 7th Earl of Cardigan, who led the Charge of the Light Brigade.' },
@@ -290,48 +294,7 @@ window.PUZZLES = [
 
 {
   id: 8,
-  date: '2026-12-03',
-  groupA: [
-    { name: 'Banana',        why: 'The black specks in the middle are tiny seeds, eaten with the flesh.' },
-    { name: 'Fig',           why: 'That crunch is hundreds of tiny seeds.' },
-    { name: 'Strawberry',    why: 'Around 200 seeds sit on the outside, and you eat every one.' },
-    { name: 'Passion fruit', why: 'The pulp clings to crunchy black seeds you eat whole.' },
-  ],
-  groupB: [
-    { name: 'Papaya',    odd: true,  why: 'The black seeds are scooped out and thrown away.' },
-    { name: 'Mango',     odd: true,  why: 'One big, hard stone you cut around.' },
-    { name: 'Blueberry', odd: false, why: 'Tiny soft seeds you swallow without noticing.' },
-    { name: 'Kiwi',      odd: false, why: 'The ring of black seeds is eaten with the flesh.' },
-  ],
-  answer: {
-    lead: 'Group A all have',
-    label: 'Edible seeds',
-    accept: [
-      ['seed', 'pip'],
-      ['edible', 'eat', 'consum', 'swallow', 'chew', 'crunch'],
-    ],
-    near: ['seed', 'pip'],
-    nearMessage: 'Close. Every fruit here has seeds, so be more specific.',
-    reject: ['inedible', 'not edible', "can't eat", 'cant eat', "don't eat", 'dont eat', 'not eat', 'no seed', 'seedless', 'uneaten'],
-    examples: {
-      ok:   ['edible seeds', 'you eat the seeds', 'seeds that you can eat', 'Edible pips'],
-      near: ['seeds', 'they have seeds', 'small seeds'],
-      no:   ['yellow', 'inedible seeds', 'seedless', 'grow on trees'],
-    },
-  },
-  hints: [
-    'Forget the skin and colour. Think about what happens when you take a bite.',
-    'Blueberry has the trait, so it is ruled out of group B.',
-    'Two words: E _ _ _ _ _ _   S _ _ _ _',
-  ],
-  hint2RulesOut: 'Blueberry',
-  trivia: 'Botanically, each “seed” on a strawberry is a separate tiny fruit with its own seed inside.',
-  sampleStats: { solved: 74, cleanSweep: 35, found: { Papaya: 41, Mango: 68 } },
-},
-
-{
-  id: 9,
-  date: '2026-12-04',
+  date: '2026-12-11',
   groupA: [
     { name: 'Broccoli',    why: 'Each head is a cluster of unopened flower buds. Leave it too long and it blooms yellow.' },
     { name: 'Cauliflower', why: 'The white curd is a dense mass of flower buds that never developed.' },
@@ -370,8 +333,8 @@ window.PUZZLES = [
 },
 
 {
-  id: 10,
-  date: '2026-12-05',
+  id: 9,
+  date: '2026-12-12',
   groupA: [
     { name: 'Pigeon',      why: '<u>Pig</u>eon' },
     { name: 'Beagle',      why: 'B<u>eagle</u>' },
@@ -417,8 +380,8 @@ window.PUZZLES = [
 TEMPLATE: copy everything between the lines, paste above the `];` above.
 
 {
-  id: 11,                     // next number up; shown to players as "Puzzle no. 4"
-  date: '2026-12-06',         // goes live on this date (YYYY-MM-DD)
+  id: 10,                     // next number up; shown to players as "Puzzle no. 10"
+  date: '2026-12-13',         // the "next free date" the checker prints
   groupA: [                   // exactly 4 items that all share the trait
     { name: '', why: '' },    // `why` is shown on the back of the tile in the reveal
     { name: '', why: '' },
